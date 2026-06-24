@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giuseppe Sartoriale · Escolha seu Leão</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d1a0f;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 20px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,156,60,0.15) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .logo-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 8px;
+      z-index: 1;
+    }
+
+    .lion-logo {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 10px;
+      filter: invert(1) brightness(1.8) sepia(0.5) hue-rotate(0deg) saturate(2);
+      opacity: 0.9;
+    }
+
+    .brand-name {
+      font-size: 12px;
+      letter-spacing: 5px;
+      color: #c8a96e;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .brand-sub {
+      font-size: 8px;
+      letter-spacing: 6px;
+      color: rgba(200,169,110,0.45);
+      text-transform: uppercase;
+    }
+
+    .divider {
+      width: 50px;
+      height: 0.5px;
+      background: rgba(200,169,110,0.25);
+      margin: 16px 0;
+      z-index: 1;
+    }
+
+    .game-tag {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: rgba(200,169,110,0.55);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      z-index: 1;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 500;
+      color: #ffffff;
+      text-align: center;
+      letter-spacing: 1px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      z-index: 1;
+    }
+
+    h1 span { color: #009c3c; }
+
+    .subline {
+      font-size: 12px;
+      color: rgba(255,255,255,0.38);
+      text-align: center;
+      letter-spacing: 1px;
+      margin-bottom: 36px;
+      z-index: 1;
+    }
+
+    .lions-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 28px;
+      z-index: 1;
+    }
+
+    .lion-card {
+      flex: 1;
+      background: #111e13;
+      border: 0.5px solid rgba(0,156,60,0.3);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 10px 18px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .lion-card:hover { border-color: rgba(0,156,60,0.65); transform: translateY(-3px); }
+    .lion-card:active { transform: scale(0.97); }
+
+    .lion-card.revealed {
+      border-color: #c8a96e;
+      background: #1a1400;
+      pointer-events: none;
+      animation: glow-reveal 0.5s ease;
+    }
+
+    @keyframes glow-reveal {
+      0% { box-shadow: 0 0 0 0 rgba(200,169,110,0.4); }
+      50% { box-shadow: 0 0 20px 6px rgba(200,169,110,0.25); }
+      100% { box-shadow: 0 0 0 0 rgba(200,169,110,0); }
+    }
+
+    .lion-icon {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 12px;
+      filter: brightness(0) invert(1) opacity(0.7) sepia(0.3) hue-rotate(80deg) saturate(2);
+      transition: filter 0.4s;
+    }
+
+    .lion-card.revealed .lion-icon {
+      filter: brightness(0) invert(1) sepia(1) hue-rotate(5deg) saturate(3) brightness(1.2);
+    }
+
+    .scratch-label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .lion-card.revealed .scratch-label { display: none; }
+
+    .coupon-reveal {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeUp 0.4s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .lion-card.revealed .coupon-reveal { display: flex; }
+
+    .coupon-value {
+      font-size: 22px;
+      font-weight: 500;
+      color: #c8a96e;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .coupon-code {
+      font-size: 8px;
+      letter-spacing: 2px;
+      color: rgba(200,169,110,0.55);
+      text-transform: uppercase;
+      border: 0.5px solid rgba(200,169,110,0.25);
+      padding: 3px 8px;
+      border-radius: 50px;
+    }
+
+    .result-msg {
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.38);
+      letter-spacing: 1px;
+      min-height: 20px;
+      margin-bottom: 24px;
+      z-index: 1;
+      transition: color 0.3s;
+    }
+
+    .result-msg.active { color: #c8a96e; }
+
+    .cta-btn {
+      display: none;
+      background: #009c3c;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 15px 40px;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+      z-index: 1;
+      margin-bottom: 20px;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .cta-btn.show { display: block; }
+    .cta-btn:hover { background: #007a2f; }
+    .cta-btn:active { transform: scale(0.97); }
+
+    .footer-tag {
+      font-size: 8px;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.15);
+      text-transform: uppercase;
+      text-align: center;
+      margin-top: 10px;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="logo-area">
+    <img class="lion-logo" src="https://raw.githubusercontent.com/SEU-USUARIO/SEU-REPO/main/Simbolo_3.png" alt="Logo Giuseppe Sartoriale" />
+    <div class="brand-name">Giuseppe Sartoriale</div>
+    <div class="brand-sub">Silent Luxury</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="game-tag">Brasil × Escócia &nbsp;·&nbsp; 19h00</p>
+
+  <h1>Escolha seu <span>Leão</span></h1>
+  <p class="subline">Cada leão esconde um cupom exclusivo</p>
+
+  <div class="lions-row">
+    <div class="lion-card" id="card0" onclick="revealLion(0)">
+      <img class="lion-icon" src="https://raw.githubusercontent.com/SEU-USUARIO/SEU-REPO/main/Simbolo_3.png" alt="Leão 1" />
+      <div class="scratch-label">Toque<br>para revelar</div>
+      <div class="coupon-reveal">
+        <div class="coupon-value">10%<br>OFF</div>
+        <div class="coupon-code">GS10BRASIL</div>
+      </div>
+    </div>
+
+    <div class="lion-card" id="card1" onclick="revealLion(1)">
+      <img class="lion-icon" src="https://raw.githubusercontent.com/SEU-USUARIO/SEU-REPO/main/Simbolo_3.png" alt="Leão 2" />
+      <div class="scratch-label">Toque<br>para revelar</div>
+      <div class="coupon-reveal">
+        <div class="coupon-value">15%<br>OFF</div>
+        <div class="coupon-code">GS15BRASIL</div>
+      </div>
+    </div>
+
+    <div class="lion-card" id="card2" onclick="revealLion(2)">
+      <img class="lion-icon" src="https://raw.githubusercontent.com/SEU-USUARIO/SEU-REPO/main/Simbolo_3.png" alt="Leão 3" />
+      <div class="scratch-label">Toque<br>para revelar</div>
+      <div class="coupon-reveal">
+        <div class="coupon-value">Frete<br>Grátis</div>
+        <div class="coupon-code">GSFRETEBR</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="result-msg" id="resultMsg">Escolha um leão para revelar seu desconto</p>
+
+  <button class="cta-btn" id="ctaBtn" onclick="goToShop()">Usar meu cupom agora</button>
+
+  <p class="footer-tag">© Giuseppe Sartoriale · Oferta válida hoje</p>
+
+  <script>
+    let revealed = false;
+    const coupons = [
+      { code: 'GS10BRASIL', url: 'https://SUA-LOJA.lojavirtualnuvem.com.br/?coupon=GS10BRASIL' },
+      { code: 'GS15BRASIL', url: 'https://SUA-LOJA.lojavirtualnuvem.com.br/?coupon=GS15BRASIL' },
+      { code: 'GSFRETEBR',  url: 'https://SUA-LOJA.lojavirtualnuvem.com.br/?coupon=GSFRETEBR'  }
+    ];
+    const msgs = [
+      '10% OFF garantido. É seu.',
+      '15% OFF. Você ganhou o melhor.',
+      'Frete Grátis. Aproveite hoje.'
+    ];
+    let chosenIndex = -1;
+
+    function revealLion(index) {
+      if (revealed) return;
+      revealed = true;
+      chosenIndex = index;
+
+      document.querySelectorAll('.lion-card').forEach((c, i) => {
+        if (i !== index) {
+          c.style.opacity = '0.25';
+          c.style.pointerEvents = 'none';
+        } else {
+          c.classList.add('revealed');
+        }
+      });
+
+      const msg = document.getElementById('resultMsg');
+      msg.textContent = msgs[index];
+      msg.classList.add('active');
+
+      document.getElementById('ctaBtn').classList.add('show');
+    }
+
+    function goToShop() {
+      if (chosenIndex >= 0) {
+        window.location.href = coupons[chosenIndex].url;
+      }
+    }
+  </script>
+</body>
+</html>
